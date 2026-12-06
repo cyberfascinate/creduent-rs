@@ -1,0 +1,36 @@
+[package]
+name = "creduent"
+version = "2.5.0"
+edition = "2021"
+rust-version = "1.75"
+description = "The official Rust SDK for Creduent: the open standard and security protocol for cryptographic AI agent identity, capability delegation, and trust verification using Ed25519 and DNS."
+license = "Apache-2.0"
+authors = ["Kashish Kanojia <kashish@idevsec.com>", "IDevSec <contact@idevsec.com>"]
+repository = "https://github.com/idevsec/creduent-rs"
+homepage = "https://idevsec.com/creduent"
+documentation = "https://docs.rs/creduent"
+readme = "README.md"
+keywords = ["creduent", "ai-agent", "ed25519", "mcp", "security"]
+categories = ["authentication", "cryptography", "web-programming"]
+exclude = ["RULES.md", ".github/"]
+
+[features]
+default = []
+http = ["dep:reqwest", "dep:tokio"]
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+hmac = "0.12"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+url = "2.5"
+
+# Optional async HTTP resolution and registry client
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"], optional = true }
+tokio = { version = "1.40", features = ["net", "rt", "macros"], optional = true }
+

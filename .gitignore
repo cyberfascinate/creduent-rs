@@ -1,0 +1,12 @@
+/target
+Cargo.lock
+**/*.rs.bk
+*.pdb
+.env
+.env.*
+
+# Claude / Agent rules
+CLAUDE.md
+AGENTS.md
+RULES.md
+
