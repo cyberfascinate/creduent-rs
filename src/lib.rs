@@ -55,6 +55,7 @@ pub mod client;
 pub mod crypto;
 pub mod delegation;
 pub mod did;
+pub mod discovery;
 pub mod error;
 pub mod federation;
 pub mod ibrl;
@@ -79,6 +80,12 @@ pub use delegation::{
     MAX_CDT_CHAIN_DEPTH,
 };
 pub use did::{agent_to_did, agent_to_did_document, did_to_agent};
+#[cfg(feature = "http")]
+pub use discovery::discover_agents;
+pub use discovery::{
+    project_least_disclosure, CapabilityDiscoveryResult, DiscoverAgentsRequest,
+    LeastDisclosureAgent,
+};
 pub use error::{CreduentError, Result};
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;

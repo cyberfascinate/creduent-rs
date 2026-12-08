@@ -884,3 +884,36 @@ fn test_w3c_vc_v2_export_and_verify() {
     let vc_end = export_verifiable_credential(&end, Some(&kp.private_key), None).unwrap();
     assert!(verify_verifiable_credential(&vc_end, &kp.public_key).valid);
 }
+
+#[test]
+fn test_least_disclosure_discovery_projection() {
+    use creduent::project_least_disclosure;
+
+    let kp = generate_keys();
+    let full = json!({
+        "agent_id": "creduent://acme.com/billing",
+        "level": "verified",
+        "public_key": kp.public_key,
+        "owner": "mailto:private-ops@acme.com",
+        "capabilities": ["invoice.read", "secret.admin"],
+        "protocol": "mcp",
+        "endpoint": "https://agents.acme.com/billing",
+        "visibility": "fleet"
+    });
+    let projected = project_least_disclosure(
+        &full,
+        Some("invoice.read"),
+        Some("creduent://acme.com/registry"),
+    )
+    .unwrap();
+    assert_eq!(projected.did, "did:creduent:acme.com:billing");
+    assert_eq!(
+        projected.matched_capability.as_deref(),
+        Some("invoice.read")
+    );
+    assert_eq!(projected.visibility, "fleet");
+
+    let serialized = serde_json::to_value(&projected).unwrap();
+    assert!(serialized.get("owner").is_none());
+    assert!(serialized.get("capabilities").is_none());
+}
