@@ -56,6 +56,7 @@ pub mod crypto;
 pub mod delegation;
 pub mod did;
 pub mod discovery;
+pub mod ephemeral;
 pub mod error;
 pub mod federation;
 pub mod ibrl;
@@ -85,6 +86,12 @@ pub use discovery::discover_agents;
 pub use discovery::{
     project_least_disclosure, CapabilityDiscoveryResult, DiscoverAgentsRequest,
     LeastDisclosureAgent,
+};
+#[cfg(feature = "http")]
+pub use ephemeral::resolve_ephemeral_pointer;
+pub use ephemeral::{
+    create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
+    EphemeralVerifyRequest, EphemeralVerifyResult, MAX_EPHEMERAL_TTL_SECONDS,
 };
 pub use error::{CreduentError, Result};
 #[cfg(feature = "http")]

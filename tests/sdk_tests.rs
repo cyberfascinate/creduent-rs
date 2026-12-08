@@ -917,3 +917,94 @@ fn test_least_disclosure_discovery_projection() {
     assert!(serialized.get("owner").is_none());
     assert!(serialized.get("capabilities").is_none());
 }
+
+#[test]
+fn test_ephemeral_pointer_invariants() {
+    use creduent::{
+        create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
+        EphemeralVerifyRequest,
+    };
+
+    let parent_kp = generate_keys();
+    let sub_kp = generate_keys();
+
+    let ptr = create_ephemeral_pointer(&EphemeralPointerRequest {
+        parent_agent_id: "creduent://acme.com/orchestrator",
+        parent_private_key: &parent_kp.private_key,
+        subagent_public_key: &sub_kp.public_key,
+        capabilities: &["invoice.read"],
+        ttl_seconds: 600,
+        nonce: Some("abc123"),
+        delegation_token: None,
+        max_ttl_seconds: None,
+    })
+    .unwrap();
+
+    let ok = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: Some(&["invoice.read", "audit.log"]),
+        parent_revoked: false,
+        require_dnssec: true,
+        parent_dnssec_verified: Some(true),
+        expected_subagent_id: Some("creduent://acme.com/orchestrator#ephemeral:abc123"),
+        required_capability: Some("invoice.read"),
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(ok.valid, "expected valid pointer: {}", ok.reason);
+
+    let esc = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: Some(&["audit.log"]),
+        parent_revoked: false,
+        require_dnssec: false,
+        parent_dnssec_verified: None,
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!esc.valid);
+
+    let rev = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: None,
+        parent_revoked: true,
+        require_dnssec: false,
+        parent_dnssec_verified: None,
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!rev.valid);
+
+    let dns_fail = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: None,
+        parent_revoked: false,
+        require_dnssec: true,
+        parent_dnssec_verified: Some(false),
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!dns_fail.valid);
+
+    assert!(create_ephemeral_pointer(&EphemeralPointerRequest {
+        parent_agent_id: "creduent://acme.com/orchestrator",
+        parent_private_key: &parent_kp.private_key,
+        subagent_public_key: &sub_kp.public_key,
+        capabilities: &["invoice.read"],
+        ttl_seconds: 7200,
+        nonce: None,
+        delegation_token: None,
+        max_ttl_seconds: None,
+    })
+    .is_err());
+}
