@@ -1,4 +1,4 @@
-//! Official Rust SDK for the Creduent Open Protocol (`v2.5.0`).
+//! Official Rust SDK for the Creduent Open Protocol (`v2.8.0`).
 //!
 //! Provides Ed25519 + RFC 8785 JCS signing and verification, `next_key_hash` pre-rotation,
 //! `tool_schema_hash` pinning, deterministic admission gating (`evaluate_admission`),
@@ -94,7 +94,6 @@ pub use ephemeral::{
     create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
     EphemeralVerifyRequest, EphemeralVerifyResult, MAX_EPHEMERAL_TTL_SECONDS,
 };
-pub use facts::{export_agent_facts, AgentFactsFormat};
 pub use error::{CreduentError, Result};
 pub use facts::{export_agent_facts, AgentFactsFormat};
 #[cfg(feature = "http")]

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-08
+
+### Added
+- **Least-Disclosure Capability Discovery (`CREDUENT-012`)**: Added `src/discovery.rs` (`project_least_disclosure` offline/WASM helper, `discover_agents` under `http`, `LeastDisclosureAgent`, `DiscoverAgentsRequest`, `CapabilityDiscoveryResult`).
+- **Ephemeral Subagent Pointers (`CREDUENT-013`)**: Added `src/ephemeral.rs` (`create_ephemeral_pointer`, `verify_ephemeral_pointer`, `resolve_ephemeral_pointer` under `http`, `EphemeralPointerRequest`, `EphemeralVerifyRequest`, `EphemeralVerifyResult`, `MAX_EPHEMERAL_TTL_SECONDS`) with `CREDUENT-007` CDT binding and DNSSEC enforcement.
+- **Interoperable Agent Metadata Exporter**: Added `src/facts.rs` (`export_agent_facts`, `AgentFactsFormat`) projecting to NANDA `AgentFacts`, OASF, and W3C VC v2.0 (`tests/sdk_tests.rs`).
+
 ## [2.7.0] - 2026-12-08
 
 ### Added
