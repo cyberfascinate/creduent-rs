@@ -58,6 +58,7 @@ pub mod did;
 pub mod discovery;
 pub mod ephemeral;
 pub mod error;
+pub mod facts;
 pub mod federation;
 pub mod ibrl;
 pub mod integrations;
@@ -93,7 +94,9 @@ pub use ephemeral::{
     create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
     EphemeralVerifyRequest, EphemeralVerifyResult, MAX_EPHEMERAL_TTL_SECONDS,
 };
+pub use facts::{export_agent_facts, AgentFactsFormat};
 pub use error::{CreduentError, Result};
+pub use facts::{export_agent_facts, AgentFactsFormat};
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
 pub use federation::{

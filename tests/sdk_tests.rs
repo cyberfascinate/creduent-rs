@@ -1008,3 +1008,32 @@ fn test_ephemeral_pointer_invariants() {
     })
     .is_err());
 }
+
+#[test]
+fn test_export_agent_facts_all_formats() {
+    use creduent::{export_agent_facts, AgentFactsFormat, W3C_VC_V2_CONTEXT};
+
+    let kp = generate_keys();
+    let att = json!({
+        "agent_id": "creduent://acme.com/billing",
+        "level": "verified",
+        "public_key": kp.public_key,
+        "endpoint": "https://agents.acme.com/billing",
+        "protocol": "mcp",
+        "capabilities": ["invoice.read"],
+        "expires_at": "2027-01-01T00:00:00Z"
+    });
+
+    let nanda =
+        export_agent_facts(&att, AgentFactsFormat::Nanda, Some(&kp.private_key), None).unwrap();
+    assert_eq!(nanda["schema"], "nanda:AgentFacts/v1");
+    assert_eq!(nanda["did"], "did:creduent:acme.com:billing");
+    assert!(nanda.get("signature").is_some());
+
+    let oasf = export_agent_facts(&att, AgentFactsFormat::Oasf, None, None).unwrap();
+    assert_eq!(oasf["schema_version"], "0.7.0");
+    assert_eq!(oasf["skills"][0]["name"], "invoice.read");
+
+    let vc = export_agent_facts(&att, AgentFactsFormat::VcV2, Some(&kp.private_key), None).unwrap();
+    assert_eq!(vc["@context"], json!([W3C_VC_V2_CONTEXT]));
+}
