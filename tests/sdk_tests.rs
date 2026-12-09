@@ -884,3 +884,156 @@ fn test_w3c_vc_v2_export_and_verify() {
     let vc_end = export_verifiable_credential(&end, Some(&kp.private_key), None).unwrap();
     assert!(verify_verifiable_credential(&vc_end, &kp.public_key).valid);
 }
+
+#[test]
+fn test_least_disclosure_discovery_projection() {
+    use creduent::project_least_disclosure;
+
+    let kp = generate_keys();
+    let full = json!({
+        "agent_id": "creduent://acme.com/billing",
+        "level": "verified",
+        "public_key": kp.public_key,
+        "owner": "mailto:private-ops@acme.com",
+        "capabilities": ["invoice.read", "secret.admin"],
+        "protocol": "mcp",
+        "endpoint": "https://agents.acme.com/billing",
+        "visibility": "fleet"
+    });
+    let projected = project_least_disclosure(
+        &full,
+        Some("invoice.read"),
+        Some("creduent://acme.com/registry"),
+    )
+    .unwrap();
+    assert_eq!(projected.did, "did:creduent:acme.com:billing");
+    assert_eq!(
+        projected.matched_capability.as_deref(),
+        Some("invoice.read")
+    );
+    assert_eq!(projected.visibility, "fleet");
+
+    let serialized = serde_json::to_value(&projected).unwrap();
+    assert!(serialized.get("owner").is_none());
+    assert!(serialized.get("capabilities").is_none());
+}
+
+#[test]
+fn test_ephemeral_pointer_invariants() {
+    use creduent::{
+        create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
+        EphemeralVerifyRequest,
+    };
+
+    let parent_kp = generate_keys();
+    let sub_kp = generate_keys();
+
+    let ptr = create_ephemeral_pointer(&EphemeralPointerRequest {
+        parent_agent_id: "creduent://acme.com/orchestrator",
+        parent_private_key: &parent_kp.private_key,
+        subagent_public_key: &sub_kp.public_key,
+        capabilities: &["invoice.read"],
+        ttl_seconds: 600,
+        nonce: Some("abc123"),
+        delegation_token: None,
+        max_ttl_seconds: None,
+    })
+    .unwrap();
+
+    let ok = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: Some(&["invoice.read", "audit.log"]),
+        parent_revoked: false,
+        require_dnssec: true,
+        parent_dnssec_verified: Some(true),
+        expected_subagent_id: Some("creduent://acme.com/orchestrator#ephemeral:abc123"),
+        required_capability: Some("invoice.read"),
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(ok.valid, "expected valid pointer: {}", ok.reason);
+
+    let esc = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: Some(&["audit.log"]),
+        parent_revoked: false,
+        require_dnssec: false,
+        parent_dnssec_verified: None,
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!esc.valid);
+
+    let rev = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: None,
+        parent_revoked: true,
+        require_dnssec: false,
+        parent_dnssec_verified: None,
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!rev.valid);
+
+    let dns_fail = verify_ephemeral_pointer(&EphemeralVerifyRequest {
+        pointer: &ptr,
+        parent_public_key: &parent_kp.public_key,
+        parent_capabilities: None,
+        parent_revoked: false,
+        require_dnssec: true,
+        parent_dnssec_verified: Some(false),
+        expected_subagent_id: None,
+        required_capability: None,
+        max_ttl_seconds: None,
+        now: None,
+    });
+    assert!(!dns_fail.valid);
+
+    assert!(create_ephemeral_pointer(&EphemeralPointerRequest {
+        parent_agent_id: "creduent://acme.com/orchestrator",
+        parent_private_key: &parent_kp.private_key,
+        subagent_public_key: &sub_kp.public_key,
+        capabilities: &["invoice.read"],
+        ttl_seconds: 7200,
+        nonce: None,
+        delegation_token: None,
+        max_ttl_seconds: None,
+    })
+    .is_err());
+}
+
+#[test]
+fn test_export_agent_facts_all_formats() {
+    use creduent::{export_agent_facts, AgentFactsFormat, W3C_VC_V2_CONTEXT};
+
+    let kp = generate_keys();
+    let att = json!({
+        "agent_id": "creduent://acme.com/billing",
+        "level": "verified",
+        "public_key": kp.public_key,
+        "endpoint": "https://agents.acme.com/billing",
+        "protocol": "mcp",
+        "capabilities": ["invoice.read"],
+        "expires_at": "2027-01-01T00:00:00Z"
+    });
+
+    let nanda =
+        export_agent_facts(&att, AgentFactsFormat::Nanda, Some(&kp.private_key), None).unwrap();
+    assert_eq!(nanda["schema"], "nanda:AgentFacts/v1");
+    assert_eq!(nanda["did"], "did:creduent:acme.com:billing");
+    assert!(nanda.get("signature").is_some());
+
+    let oasf = export_agent_facts(&att, AgentFactsFormat::Oasf, None, None).unwrap();
+    assert_eq!(oasf["schema_version"], "0.7.0");
+    assert_eq!(oasf["skills"][0]["name"], "invoice.read");
+
+    let vc = export_agent_facts(&att, AgentFactsFormat::VcV2, Some(&kp.private_key), None).unwrap();
+    assert_eq!(vc["@context"], json!([W3C_VC_V2_CONTEXT]));
+}

@@ -1,4 +1,4 @@
-//! Official Rust SDK for the Creduent Open Protocol (`v2.5.0`).
+//! Official Rust SDK for the Creduent Open Protocol (`v2.8.0`).
 //!
 //! Provides Ed25519 + RFC 8785 JCS signing and verification, `next_key_hash` pre-rotation,
 //! `tool_schema_hash` pinning, deterministic admission gating (`evaluate_admission`),
@@ -55,7 +55,10 @@ pub mod client;
 pub mod crypto;
 pub mod delegation;
 pub mod did;
+pub mod discovery;
+pub mod ephemeral;
 pub mod error;
+pub mod facts;
 pub mod federation;
 pub mod ibrl;
 pub mod integrations;
@@ -79,7 +82,20 @@ pub use delegation::{
     MAX_CDT_CHAIN_DEPTH,
 };
 pub use did::{agent_to_did, agent_to_did_document, did_to_agent};
+#[cfg(feature = "http")]
+pub use discovery::discover_agents;
+pub use discovery::{
+    project_least_disclosure, CapabilityDiscoveryResult, DiscoverAgentsRequest,
+    LeastDisclosureAgent,
+};
+#[cfg(feature = "http")]
+pub use ephemeral::resolve_ephemeral_pointer;
+pub use ephemeral::{
+    create_ephemeral_pointer, verify_ephemeral_pointer, EphemeralPointerRequest,
+    EphemeralVerifyRequest, EphemeralVerifyResult, MAX_EPHEMERAL_TTL_SECONDS,
+};
 pub use error::{CreduentError, Result};
+pub use facts::{export_agent_facts, AgentFactsFormat};
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
 pub use federation::{
