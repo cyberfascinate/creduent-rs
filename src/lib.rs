@@ -78,8 +78,9 @@ pub use crypto::{
     sign_document, verify_signature, verify_webhook_signature,
 };
 pub use delegation::{
-    sign_delegation, sign_pop_header, verify_delegation_chain, verify_pop_header, DelegationToken,
-    MAX_CDT_CHAIN_DEPTH,
+    evaluate_effective_authority, issue_consent_grant, sign_delegation, sign_pop_header,
+    verify_delegation_chain, verify_pop_header, verify_two_tier_delegation, ConsentGrant,
+    DelegationToken, TwoTierDelegationResult, MAX_CDT_CHAIN_DEPTH,
 };
 pub use did::{agent_to_did, agent_to_did_document, did_to_agent};
 #[cfg(feature = "http")]
