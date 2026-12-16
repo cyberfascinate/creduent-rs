@@ -63,6 +63,7 @@ pub mod federation;
 pub mod http_signatures;
 pub mod ibrl;
 pub mod integrations;
+pub mod oauth_bridge;
 pub mod policy;
 pub mod sandbox;
 pub mod statuslist;
@@ -105,6 +106,11 @@ pub use http_signatures::{
 };
 pub use policy::{
     evaluate_policy, AgentPolicyObject, PolicyContext, PolicyDecision, PolicyEffect, PolicyRule,
+};
+pub use oauth_bridge::{
+    build_actor_claim, build_token_exchange_request, export_cimd_metadata, issue_enterprise_jwt,
+    verify_enterprise_jwt, EnterpriseJwtResult, CREDUENT_CDT_TOKEN_TYPE,
+    CREDUENT_CONSENT_GRANT_TYPE, OAUTH_ACCESS_TOKEN_TYPE, RFC8693_GRANT_TYPE,
 };
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
