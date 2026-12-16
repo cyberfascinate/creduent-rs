@@ -63,6 +63,7 @@ pub mod federation;
 pub mod http_signatures;
 pub mod ibrl;
 pub mod integrations;
+pub mod policy;
 pub mod sandbox;
 pub mod statuslist;
 pub mod types;
@@ -101,6 +102,9 @@ pub use facts::{export_agent_facts, AgentFactsFormat};
 pub use http_signatures::{
     compute_content_digest, sign_http_request, verify_http_request, HttpSignatureResult,
     SignHttpRequestOptions, VerifyHttpRequestOptions,
+};
+pub use policy::{
+    evaluate_policy, AgentPolicyObject, PolicyContext, PolicyDecision, PolicyEffect, PolicyRule,
 };
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
