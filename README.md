@@ -44,7 +44,7 @@ Add `creduent` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-creduent = "2.7.0"
+creduent = "2.9.0"
 
 # Enable async HTTP discovery and registry client:
 # creduent = { version = "2.7.0", features = ["http"] }
