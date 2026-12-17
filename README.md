@@ -47,7 +47,7 @@ Add `creduent` to your `Cargo.toml`:
 creduent = "2.9.0"
 
 # Enable async HTTP discovery and registry client:
-# creduent = { version = "2.7.0", features = ["http"] }
+# creduent = { version = "2.9.0", features = ["http"] }
 ```
 
 ---
