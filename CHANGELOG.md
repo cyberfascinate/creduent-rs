@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-18
+
+### Added
+- **Two-Tier Delegation Grants & Two-Issuer Authority (`CREDUENT-007` §12)**: Added `ConsentGrant`, `TwoTierDelegationResult`, `issue_consent_grant()`, `evaluate_effective_authority()`, and `verify_two_tier_delegation()` in `src/delegation.rs`.
+- **In-Process Policy Enforcement (`CREDUENT-014`)**: Added `AgentPolicyObject`, `PolicyRule`, `PolicyContext`, `PolicyDecision`, `PolicyEffect`, and `evaluate_policy()` in `src/policy.rs`.
+- **Wire-Level HTTP Message Signatures (`CREDUENT-015`)**: Added `sign_http_request()`, `verify_http_request()`, `compute_content_digest()`, and `HttpSignatureResult` in `src/http_signatures.rs`.
+- **RFC 8693 OAuth 2.0 Token Exchange & CIMD (`CREDUENT-016`)**: Added `build_token_exchange_request()`, `issue_enterprise_jwt()`, `verify_enterprise_jwt()`, and `export_cimd_metadata()` in `src/oauth_bridge.rs`.
+
 ## [2.8.0] - 2026-12-08
 
 ### Added

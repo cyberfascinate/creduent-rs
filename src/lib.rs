@@ -60,8 +60,11 @@ pub mod ephemeral;
 pub mod error;
 pub mod facts;
 pub mod federation;
+pub mod http_signatures;
 pub mod ibrl;
 pub mod integrations;
+pub mod oauth_bridge;
+pub mod policy;
 pub mod sandbox;
 pub mod statuslist;
 pub mod types;
@@ -78,8 +81,9 @@ pub use crypto::{
     sign_document, verify_signature, verify_webhook_signature,
 };
 pub use delegation::{
-    sign_delegation, sign_pop_header, verify_delegation_chain, verify_pop_header, DelegationToken,
-    MAX_CDT_CHAIN_DEPTH,
+    evaluate_effective_authority, issue_consent_grant, sign_delegation, sign_pop_header,
+    verify_delegation_chain, verify_pop_header, verify_two_tier_delegation, ConsentGrant,
+    DelegationToken, TwoTierDelegationResult, MAX_CDT_CHAIN_DEPTH,
 };
 pub use did::{agent_to_did, agent_to_did_document, did_to_agent};
 #[cfg(feature = "http")]
@@ -96,6 +100,18 @@ pub use ephemeral::{
 };
 pub use error::{CreduentError, Result};
 pub use facts::{export_agent_facts, AgentFactsFormat};
+pub use http_signatures::{
+    compute_content_digest, sign_http_request, verify_http_request, HttpSignatureResult,
+    SignHttpRequestOptions, VerifyHttpRequestOptions,
+};
+pub use policy::{
+    evaluate_policy, AgentPolicyObject, PolicyContext, PolicyDecision, PolicyEffect, PolicyRule,
+};
+pub use oauth_bridge::{
+    build_actor_claim, build_token_exchange_request, export_cimd_metadata, issue_enterprise_jwt,
+    verify_enterprise_jwt, EnterpriseJwtResult, CREDUENT_CDT_TOKEN_TYPE,
+    CREDUENT_CONSENT_GRANT_TYPE, OAUTH_ACCESS_TOKEN_TYPE, RFC8693_GRANT_TYPE,
+};
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
 pub use federation::{
