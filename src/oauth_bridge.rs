@@ -103,6 +103,7 @@ pub fn build_token_exchange_request(
 }
 
 /// Issue an RFC 8693 EdDSA (Ed25519) enterprise JWT with optional nested `act` claims.
+#[allow(clippy::too_many_arguments)]
 pub fn issue_enterprise_jwt(
     issuer: &str,
     subject: &str,

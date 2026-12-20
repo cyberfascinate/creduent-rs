@@ -209,10 +209,9 @@ pub fn sign_http_request(
     Ok(emitted)
 }
 
-fn parse_sig_input(
-    header_val: &str,
-    target_label: Option<&str>,
-) -> Option<(String, Vec<String>, String, HashMap<String, String>)> {
+type ParsedSigInput = (String, Vec<String>, String, HashMap<String, String>);
+
+fn parse_sig_input(header_val: &str, target_label: Option<&str>) -> Option<ParsedSigInput> {
     for entry in header_val.split(',') {
         let entry = entry.trim();
         let Some((lbl, rest)) = entry.split_once('=') else {
@@ -313,7 +312,7 @@ pub fn verify_http_request(
     method: &str,
     url: &str,
     headers: &HashMap<String, String>,
-    mut seen_nonces: Option<&mut HashSet<(String, String)>>,
+    seen_nonces: Option<&mut HashSet<(String, String)>>,
     options: VerifyHttpRequestOptions<'_>,
 ) -> HttpSignatureResult {
     let lower_headers: HashMap<String, String> = headers
@@ -540,7 +539,7 @@ pub fn verify_http_request(
         };
     }
 
-    if let (Some(seen), Some(ref n)) = (seen_nonces.as_deref_mut(), &nonce_val) {
+    if let (Some(seen), Some(ref n)) = (seen_nonces, &nonce_val) {
         seen.insert((keyid_str, n.clone()));
     }
 
