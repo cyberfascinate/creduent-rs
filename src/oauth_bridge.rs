@@ -34,7 +34,11 @@ fn generate_jti() -> String {
 
 /// Build a nested RFC 8693 Section 4.1 `act` claim from an ordered actor chain.
 pub fn build_actor_claim(actor_chain: &[&str]) -> Option<Value> {
-    let cleaned: Vec<&str> = actor_chain.iter().copied().filter(|s| !s.is_empty()).collect();
+    let cleaned: Vec<&str> = actor_chain
+        .iter()
+        .copied()
+        .filter(|s| !s.is_empty())
+        .collect();
     if cleaned.is_empty() {
         return None;
     }
@@ -78,7 +82,9 @@ pub fn build_token_exchange_request(
     );
     payload.insert(
         "requested_token_type".into(),
-        requested_token_type.unwrap_or(OAUTH_ACCESS_TOKEN_TYPE).into(),
+        requested_token_type
+            .unwrap_or(OAUTH_ACCESS_TOKEN_TYPE)
+            .into(),
     );
     if let Some(a) = actor_token {
         payload.insert("actor_token".into(), a.into());
@@ -304,7 +310,10 @@ pub fn verify_enterprise_jwt(
         .map(str::to_string)
         .collect();
     let actor_chain = flatten_actor_claim(claims.get("act"));
-    let subject = claims.get("sub").and_then(Value::as_str).map(str::to_string);
+    let subject = claims
+        .get("sub")
+        .and_then(Value::as_str)
+        .map(str::to_string);
 
     EnterpriseJwtResult {
         valid: true,

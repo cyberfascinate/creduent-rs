@@ -621,13 +621,8 @@ mod tests {
         assert!(ok.valid);
         assert_eq!(ok.effective_authority, vec!["invoice.read".to_string()]);
 
-        let denied = verify_two_tier_delegation(
-            &grant,
-            &plat,
-            &[cdt],
-            &trusted,
-            Some("admin.delete"),
-        );
+        let denied =
+            verify_two_tier_delegation(&grant, &plat, &[cdt], &trusted, Some("admin.delete"));
         assert!(!denied.valid);
         assert_eq!(
             denied.error_code.as_deref(),

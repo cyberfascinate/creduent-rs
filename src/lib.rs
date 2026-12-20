@@ -100,18 +100,6 @@ pub use ephemeral::{
 };
 pub use error::{CreduentError, Result};
 pub use facts::{export_agent_facts, AgentFactsFormat};
-pub use http_signatures::{
-    compute_content_digest, sign_http_request, verify_http_request, HttpSignatureResult,
-    SignHttpRequestOptions, VerifyHttpRequestOptions,
-};
-pub use policy::{
-    evaluate_policy, AgentPolicyObject, PolicyContext, PolicyDecision, PolicyEffect, PolicyRule,
-};
-pub use oauth_bridge::{
-    build_actor_claim, build_token_exchange_request, export_cimd_metadata, issue_enterprise_jwt,
-    verify_enterprise_jwt, EnterpriseJwtResult, CREDUENT_CDT_TOKEN_TYPE,
-    CREDUENT_CONSENT_GRANT_TYPE, OAUTH_ACCESS_TOKEN_TYPE, RFC8693_GRANT_TYPE,
-};
 #[cfg(feature = "http")]
 pub use federation::fetch_registry_metadata;
 pub use federation::{
@@ -119,7 +107,19 @@ pub use federation::{
     FederatedVerifyRequest, FederatedVerifyResult, ThirdPartyAttestationRequest,
     ThirdPartyVerifyResult, VerifyThirdPartyRequest, DEFAULT_ROOT_REGISTRY_ID,
 };
+pub use http_signatures::{
+    compute_content_digest, sign_http_request, verify_http_request, HttpSignatureResult,
+    SignHttpRequestOptions, VerifyHttpRequestOptions,
+};
 pub use ibrl::{IdentityRateLimiter, RateLimitDecision};
+pub use oauth_bridge::{
+    build_actor_claim, build_token_exchange_request, export_cimd_metadata, issue_enterprise_jwt,
+    verify_enterprise_jwt, EnterpriseJwtResult, CREDUENT_CDT_TOKEN_TYPE,
+    CREDUENT_CONSENT_GRANT_TYPE, OAUTH_ACCESS_TOKEN_TYPE, RFC8693_GRANT_TYPE,
+};
+pub use policy::{
+    evaluate_policy, AgentPolicyObject, PolicyContext, PolicyDecision, PolicyEffect, PolicyRule,
+};
 pub use sandbox::{evaluate_sandbox_call, SandboxCallRequest, SandboxCallResult};
 pub use statuslist::{
     check_status_list, encode_status_list, StatusListCheckRequest, StatusListResult,

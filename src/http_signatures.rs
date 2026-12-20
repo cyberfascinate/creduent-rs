@@ -1,4 +1,7 @@
-use base64::{engine::general_purpose::{STANDARD as B64, URL_SAFE_NO_PAD as B64_URL}, Engine as _};
+use base64::{
+    engine::general_purpose::{STANDARD as B64, URL_SAFE_NO_PAD as B64_URL},
+    Engine as _,
+};
 use chrono::Utc;
 use ed25519_dalek::{Signature, Signer, Verifier};
 use rand::RngCore;
@@ -83,7 +86,11 @@ fn resolve_component(
                 }
                 "@path" => {
                     let p = parsed.path();
-                    Some(if p.is_empty() { "/".to_string() } else { p.to_string() })
+                    Some(if p.is_empty() {
+                        "/".to_string()
+                    } else {
+                        p.to_string()
+                    })
                 }
                 "@scheme" => Some(parsed.scheme().to_lowercase()),
                 "@query" => match parsed.query() {
@@ -186,14 +193,18 @@ pub fn sign_http_request(
     }
 
     let sig_params_value = format!("({comp_str});{}", param_parts.join(";"));
-    let sig_base = build_signature_base(&components, &sig_params_value, method, url, &lower_headers)
-        .map_err(CreduentError::InvalidSchema)?;
+    let sig_base =
+        build_signature_base(&components, &sig_params_value, method, url, &lower_headers)
+            .map_err(CreduentError::InvalidSchema)?;
 
     let signing_key = parse_private_key(private_key)?;
     let sig = signing_key.sign(sig_base.as_bytes());
     let sig_b64 = B64.encode(sig.to_bytes());
 
-    emitted.insert("Signature-Input".into(), format!("{label}={sig_params_value}"));
+    emitted.insert(
+        "Signature-Input".into(),
+        format!("{label}={sig_params_value}"),
+    );
     emitted.insert("Signature".into(), format!("{label}=:{sig_b64}:"));
     Ok(emitted)
 }
@@ -456,10 +467,7 @@ pub fn verify_http_request(
         }
     }
 
-    let Some(pub_str) = options
-        .trusted_public_keys
-        .and_then(|m| m.get(&keyid_str))
-    else {
+    let Some(pub_str) = options.trusted_public_keys.and_then(|m| m.get(&keyid_str)) else {
         return HttpSignatureResult {
             valid: false,
             keyid,
@@ -473,22 +481,23 @@ pub fn verify_http_request(
         };
     };
 
-    let sig_base = match build_signature_base(&components, &sig_params_value, method, url, &lower_headers) {
-        Ok(b) => b,
-        Err(e) => {
-            return HttpSignatureResult {
-                valid: false,
-                keyid,
-                covered_components: components,
-                created: Some(created_ts),
-                expires: expires_ts,
-                nonce: nonce_val,
-                tag: tag_val,
-                error: Some(e),
-                error_code: Some("HTTP_SIG_MALFORMED".into()),
-            };
-        }
-    };
+    let sig_base =
+        match build_signature_base(&components, &sig_params_value, method, url, &lower_headers) {
+            Ok(b) => b,
+            Err(e) => {
+                return HttpSignatureResult {
+                    valid: false,
+                    keyid,
+                    covered_components: components,
+                    created: Some(created_ts),
+                    expires: expires_ts,
+                    nonce: nonce_val,
+                    tag: tag_val,
+                    error: Some(e),
+                    error_code: Some("HTTP_SIG_MALFORMED".into()),
+                };
+            }
+        };
 
     let Ok(vk) = parse_public_key(pub_str) else {
         return HttpSignatureResult {
